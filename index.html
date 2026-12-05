@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Express: Graham's 6th Birthday Movie</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --card-bg: #101b30;
+      --gold: #f5c542;
+      --red: #d9383a;
+      --green: #248f52;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #162b4d 0%, var(--bg-dark) 85%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card-bg);
+      border: 2px solid rgba(245, 197, 66, 0.4);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--red), #96181a);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    header h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      background: var(--gold);
+      color: #111;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050a14;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 13, 25, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .start-overlay h2 {
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .start-overlay p {
+      color: var(--text-muted);
+      max-width: 480px;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, var(--green), #176639);
+      color: white;
+      border: 2px solid var(--gold);
+      padding: 15px 34px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(36, 143, 82, 0.5);
+    }
+
+    .location-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      z-index: 5;
+      display: none;
+    }
+
+    .subtitle-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      width: 90%;
+      text-align: center;
+      z-index: 6;
+      display: none;
+    }
+
+    .controls {
+      padding: 16px 20px;
+      background: #0b1424;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      transition: width 0.3s ease;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.ctrl {
+      background: #1e293b;
+      color: var(--text-light);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .chapter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: #162238;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: rgba(245, 197, 66, 0.2);
+      color: var(--gold);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>🎄 North Pole Express: Graham's 6th Birthday</h1>
+      <span class="badge" id="sceneCounter">10-Part Movie</span>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="location-tag" id="locationTag">Living Room Tree</div>
+
+      <div class="start-overlay" id="startOverlay">
+        <h2>✨ Special Message from Jack! ✨</h2>
+        <p>Turn your volume up! A magical 10-part 6th Birthday movie for <strong>Graham Allen Hicks</strong>.</p>
+        <button class="play-btn" onclick="startMovie()">▶ Watch Movie</button>
+      </div>
+
+      <canvas id="movieCanvas" width="960" height="540"></canvas>
+      <div class="subtitle-bar" id="subtitleBar"></div>
+    </div>
+
+    <div class="controls">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="control-row">
+        <div class="btn-group">
+          <button class="ctrl" onclick="prevScene()">⏮ Prev</button>
+          <button class="ctrl" id="playPauseBtn" onclick="togglePlayPause()">⏸ Pause</button>
+          <button class="ctrl" onclick="nextScene()">Next ⏭</button>
+          <button class="ctrl" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-muted);" id="statusText">Ready to play</span>
+      </div>
+
+      <div class="chapter-pills" id="chapterPills"></div>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        id: 1,
+        title: "1. Arrival",
+        location: "Living Room • Christmas Tree",
+        setting: "tree",
+        prop: "sparkle",
+        dialogue: "Greetings Graham Allen Hicks, it’s me Jack. It’s your Happy Day!"
+      },
+      {
+        id: 2,
+        title: "2. 6th Birthday",
+        location: "Living Room • Christmas Tree",
+        setting: "tree",
+        prop: "soccer",
+        dialogue: "It’s your 6th birthday. I’ve been watching you and you are the best soccer player."
+      },
+      {
+        id: 3,
+        title: "3. World Champion",
+        location: "Living Room • Christmas Tree",
+        setting: "tree",
+        prop: "trophy",
+        dialogue: "You are getting so good, you're playing like a world champion!"
+      },
+      {
+        id: 4,
+        title: "4. Basement Flags",
+        location: "Basement • Pirate & Cubs Flags",
+        setting: "basement",
+        prop: "flags",
+        dialogue: "I love the new pirate flag and I love the Chicago Cubs flag, they are my favorite baseball team!"
+      },
+      {
+        id: 5,
+        title: "5. Clean Up Toys",
+        location: "Basement • Playroom",
+        setting: "basement",
+        prop: "toys",
+        dialogue: "By the way this basement is a mess. You and your brother Mack better pick up your toys before James and Archer come over to play!"
+      },
+      {
+        id: 6,
+        title: "6. Mommy & Daddy",
+        location: "Living Room • Back on the Tree",
+        setting: "tree",
+        prop: "heart",
+        dialogue: "Graham, I’ve been watching and listening to everything you say. Please hear me out, you need to start listening to your mommy and daddy."
+      },
+      {
+        id: 7,
+        title: "7. Nice List",
+        location: "Living Room • Christmas Tree",
+        setting: "tree",
+        prop: "scroll",
+        dialogue: "You need to stop yelling and fighting with Mack. I tell Santa if you should be on the naughty or nice list."
+      },
+      {
+        id: 8,
+        title: "8. Kind Heart",
+        location: "Living Room • Christmas Tree",
+        setting: "tree",
+        prop: "stars",
+        dialogue: "You are such a sweet, kind hearted young boy, and your mommy and daddy love you very much."
+      },
+      {
+        id: 9,
+        title: "9. Basketball!",
+        location: "Front Door • Magical Exit",
+        setting: "door",
+        prop: "basketball",
+        dialogue: "Oh and Graham I almost forgot, good luck at your first basketball game!"
+      },
+      {
+        id: 10,
+        title: "10. North Pole",
+        location: "The North Pole • Village Square",
+        setting: "northpole",
+        prop: "finale",
+        dialogue: "Happy Birthday to you, Happy Birthday to you, Happy Birthday dear Graham, Happy Birthday to you!"
+      }
+    ];
+
+    const canvas = document.getElementById("movieCanvas");
+    const ctx = canvas.getContext("2d");
+    let currentIndex = 0;
+    let isPlaying = false;
+    let sceneTimer = null;
+    let frameCount = 0;
+    let sparkles = [];
+
+    // Initialize sparkles & snow particles
+    for (let i = 0; i < 65; i++) {
+      sparkles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1.5,
+        speedY: Math.random() * 1.2 + 0.4,
+        speedX: (Math.random() - 0.5) * 0.8,
+        color: i % 2 === 0 ? "#f5c542" : "#ffffff"
+      });
+    }
+
+    function renderPills() {
+      const container = document.getElementById("chapterPills");
+      container.innerHTML = "";
+      scenes.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (idx === currentIndex ? " active" : "");
+        btn.textContent = s.title;
+        btn.onclick = () => {
+          document.getElementById("startOverlay").style.display = "none";
+          loadScene(idx);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // Draw Jack the Elf character
+    function drawElf(x, y, bounce, wave) {
+      ctx.save();
+      ctx.translate(x, y + bounce);
+
+      // Legs (Red striped)
+      ctx.strokeStyle = "#d9383a";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-14, 45);
+      ctx.lineTo(-22, 88);
+      ctx.moveTo(14, 45);
+      ctx.lineTo(22, 88);
+      ctx.stroke();
+
+      // White elf shoes
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-26, 90, 12, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(26, 90, 12, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Red tunic body
+      ctx.fillStyle = "#d9383a";
+      ctx.beginPath();
+      ctx.roundRect(-26, -5, 52, 56, 14);
+      ctx.fill();
+
+      // White collar
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-24, -2);
+      ctx.lineTo(0, 14);
+      ctx.lineTo(24, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Waving Arms
+      ctx.strokeStyle = "#d9383a";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-24, 6);
+      ctx.lineTo(-52, -16 + Math.sin(wave) * 14);
+      ctx.moveTo(24, 6);
+      ctx.lineTo(52, -16 - Math.sin(wave) * 14);
+      ctx.stroke();
+
+      // White mittens
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-54, -18 + Math.sin(wave) * 14, 8, 0, Math.PI * 2);
+      ctx.arc(54, -18 - Math.sin(wave) * 14, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = "#ffe0bd";
+      ctx.beginPath();
+      ctx.arc(0, -34, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rosy cheeks
+      ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
+      ctx.beginPath();
+      ctx.arc(-13, -30, 5, 0, Math.PI * 2);
+      ctx.arc(13, -30, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(-9, -38, 3.5, 0, Math.PI * 2);
+      ctx.arc(9, -38, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Big smile
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -32, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Red Elf Hat
+      ctx.fillStyle = "#d9383a";
+      ctx.beginPath();
+      ctx.moveTo(-26, -48);
+      ctx.lineTo(26, -48);
+      ctx.lineTo(6, -96);
+      ctx.closePath();
+      ctx.fill();
+
+      // White Hat Trim & Pom-Pom
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(-28, -54, 56, 10, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(6, -98, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Draw Background Scenes
+    function drawSceneBackground(scene) {
+      if (scene.setting === "tree") {
+        // Warm Living Room
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, "#1d2d44");
+        grad.addColorStop(1, "#0d1321");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Christmas Tree on Left
+        ctx.fillStyle = "#14532d";
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(230, 70 + i * 70);
+          ctx.lineTo(90 - i * 25, 190 + i * 75);
+          ctx.lineTo(370 + i * 25, 190 + i * 75);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Star on Tree
+        ctx.fillStyle = "#f5c542";
+        ctx.font = "44px sans-serif";
+        ctx.fillText("⭐", 206, 75);
+
+        // Twinkling Ornaments
+        const colors = ["#ef4444", "#f5c542", "#3b82f6", "#ec4899"];
+        for (let i = 0; i < 16; i++) {
+          ctx.fillStyle = colors[(i + Math.floor(frameCount / 15)) % colors.length];
+          ctx.beginPath();
+          ctx.arc(150 + (i * 37) % 160, 140 + (i * 23) % 240, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (scene.setting === "basement") {
+        // Cozy Basement Wall
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, 400, canvas.width, 140);
+
+        // Pirate Flag (Left)
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(110, 80, 180, 115);
+        ctx.strokeStyle = "#f8fafc";
+        ctx.strokeRect(110, 80, 180, 115);
+        ctx.font = "54px sans-serif";
+        ctx.fillText("🏴‍☠️", 168, 155);
+
+        // Chicago Cubs Flag (Right)
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(670, 80, 180, 115);
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeRect(670, 80, 180, 115);
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(760, 138, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText("C", 748, 150);
+      } else if (scene.setting === "door") {
+        // Front Door & Night Sky
+        ctx.fillStyle = "#172554";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Open Doorway showing starry night
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(360, 60, 240, 390);
+        ctx.strokeStyle = "#f5c542";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(360, 60, 240, 390);
+
+        ctx.font = "42px sans-serif";
+        ctx.fillText("🌙", 455, 140);
+      } else if (scene.setting === "northpole") {
+        // Snowy North Pole Village
+        ctx.fillStyle = "#0c4a6e";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.ellipse(480, 520, 600, 140, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // North Pole Sign
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(150, 220, 16, 200);
+        ctx.fillStyle = "#f5c542";
+        ctx.fillRect(100, 230, 120, 36);
+        ctx.fillStyle = "#111";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("NORTH POLE", 110, 254);
+
+        // Santa & Reindeer Emojis
+        ctx.font = "74px sans-serif";
+        ctx.fillText("🎅", 270, 340);
+        ctx.fillText("🦌", 620, 340);
+        ctx.fillText("🎄", 740, 340);
+      }
+
+      // Scene Props
+      ctx.font = "54px sans-serif";
+      if (scene.prop === "soccer") ctx.fillText("⚽", 630, 260);
+      if (scene.prop === "trophy") ctx.fillText("🏆", 630, 260);
+      if (scene.prop === "toys") ctx.fillText("🧸 🚗 🧱", 380, 445);
+      if (scene.prop === "heart") ctx.fillText("❤️", 630, 250);
+      if (scene.prop === "scroll") ctx.fillText("📜", 630, 250);
+      if (scene.prop === "stars") ctx.fillText("🌟 ✨", 620, 250);
+      if (scene.prop === "basketball") ctx.fillText("🏀", 630, 250);
+      if (scene.prop === "finale") ctx.fillText("🎂 🎉", 435, 150);
+    }
+
+    function animate() {
+      frameCount++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const scene = scenes[currentIndex];
+      drawSceneBackground(scene);
+
+      // Animate Jack
+      const bounce = Math.sin(frameCount * 0.08) * 8;
+      const elfX = scene.setting === "tree" ? 460 : 480;
+      drawElf(elfX, 265, bounce, frameCount * 0.12);
+
+      // Draw Falling Snow / Magic Sparkles
+      sparkles.forEach(s => {
+        s.y += s.speedY;
+        s.x += s.speedX;
+        if (s.y > canvas.height) s.y = -10;
+        if (s.x > canvas.width) s.x = 0;
+        if (s.x < 0) s.x = canvas.width;
+
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    function speakLine(text, onDone) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.pitch = 1.25;
+        utter.rate = 0.98;
+        utter.onend = () => {
+          if (isPlaying) setTimeout(onDone, 900);
+        };
+        utter.onerror = () => {
+          if (isPlaying) setTimeout(onDone, 4500);
+        };
+        window.speechSynthesis.speak(utter);
+
+        // Fallback timer in case mobile Safari pauses speechSynthesis
+        const fallbackMs = Math.max(5500, text.length * 75);
+        sceneTimer = setTimeout(() => {
+          if (isPlaying) onDone();
+        }, fallbackMs);
+      } else {
+        sceneTimer = setTimeout(() => {
+          if (isPlaying) onDone();
+        }, 5500);
+      }
+    }
+
+    function startMovie() {
+      document.getElementById("startOverlay").style.display = "none";
+      loadScene(0);
+    }
+
+    function loadScene(index) {
+      clearTimeout(sceneTimer);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      if (index >= scenes.length) {
+        isPlaying = false;
+        document.getElementById("statusText").textContent = "🎉 Happy 6th Birthday, Graham!";
+        document.getElementById("progressFill").style.width = "100%";
+        const overlay = document.getElementById("startOverlay");
+        overlay.style.display = "flex";
+        overlay.querySelector("h2").textContent = "🎉 Happy 6th Birthday, Graham! 🎉";
+        overlay.querySelector("p").textContent = "Jack, Santa, and all the reindeer are cheering you on!";
+        overlay.querySelector("button").textContent = "↻ Play Again";
+        return;
+      }
+
+      currentIndex = index;
+      isPlaying = true;
+      document.getElementById("playPauseBtn").textContent = "⏸ Pause";
+      renderPills();
+
+      const scene = scenes[currentIndex];
+      document.getElementById("sceneCounter").textContent = `Scene ${scene.id} of ${scenes.length}`;
+      document.getElementById("progressFill").style.width = `${((currentIndex + 1) / scenes.length) * 100}%`;
+      document.getElementById("statusText").textContent = `Playing: ${scene.title}`;
+
+      const locTag = document.getElementById("locationTag");
+      locTag.style.display = "block";
+      locTag.textContent = scene.location;
+
+      const subBar = document.getElementById("subtitleBar");
+      subBar.style.display = "block";
+      subBar.textContent = `"${scene.dialogue}"`;
+
+      speakLine(scene.dialogue, () => {
+        if (isPlaying) loadScene(currentIndex + 1);
+      });
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimeout(sceneTimer);
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        document.getElementById("playPauseBtn").textContent = "▶ Play";
+        document.getElementById("statusText").textContent = "Paused";
+      } else {
+        loadScene(currentIndex);
+      }
+    }
+
+    function nextScene() {
+      document.getElementById("startOverlay").style.display = "none";
+      loadScene(Math.min(scenes.length - 1, currentIndex + 1));
+    }
+
+    function prevScene() {
+      document.getElementById("startOverlay").style.display = "none";
+      loadScene(Math.max(0, currentIndex - 1));
+    }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById("stage");
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    renderPills();
+    animate();
+  </script>
+</body>
+</html>
